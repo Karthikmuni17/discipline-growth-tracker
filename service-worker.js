@@ -1,5 +1,7 @@
 
-const CACHE_NAME = "growth-tracker-v3";
+const APP_NAME = "growth-tracker";
+const VERSION = "v5";
+const CACHE_NAME = `${APP_NAME}-${VERSION}`;
 
 const FILES_TO_CACHE = [
   "./",
