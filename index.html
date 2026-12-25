@@ -515,6 +515,98 @@ chart:
 '<small>No saved daily records for this month yet.</small>';
 }
 
+// VERSION 5: CUSTOM SKILL MANAGER
+
+const SKILLS_KEY = 'growthTrackerSkills';
+
+function getSkills(){
+return readStorage(SKILLS_KEY,[]);
+}
+
+function saveSkills(skills){
+localStorage.setItem(SKILLS_KEY,JSON.stringify(skills));
+}
+
+function addSkill(){
+const name=document.getElementById('newSkillName').value.trim();
+let progress=Number(document.getElementById('newSkillProgress').value);
+
+if(!name){
+alert('Please enter a skill name.');
+return;
+}
+
+progress=Math.max(0,Math.min(100,progress||0));
+
+const skills=getSkills();
+skills.push({name:name,progress:progress});
+
+saveSkills(skills);
+
+document.getElementById('newSkillName').value='';
+document.getElementById('newSkillProgress').value=0;
+
+renderSkills();
+}
+
+function updateSkill(index,field,value){
+const skills=getSkills();
+
+if(!skills[index])return;
+
+if(field==='name'){
+skills[index].name=value.trim()||skills[index].name;
+}else if(field==='progress'){
+skills[index].progress=Math.max(0,Math.min(100,Number(value)||0));
+}
+
+saveSkills(skills);
+renderSkills();
+}
+
+function deleteSkill(index){
+if(!confirm('Delete this skill?'))return;
+
+const skills=getSkills();
+skills.splice(index,1);
+
+saveSkills(skills);
+renderSkills();
+}
+
+function renderSkills(){
+const skills=getSkills();
+const list=document.getElementById('skillList');
+
+if(skills.length===0){
+list.innerHTML='<small>No skills added yet.</small>';
+return;
+}
+
+list.innerHTML=skills.map((skill,index)=>`
+<div class="history-item">
+<label>Skill name
+<input value="${escapeText(skill.name)}"
+onchange="updateSkill(${index},'name',this.value)">
+</label>
+
+<label>Progress (%)
+<input type="number" min="0" max="100"
+value="${skill.progress}"
+onchange="updateSkill(${index},'progress',this.value)">
+</label>
+
+<div class="progress-bg">
+<div class="progress-fill"
+style="width:${skill.progress}%"></div>
+</div>
+
+<button class="secondary"
+onclick="deleteSkill(${index})">Delete Skill</button>
+</div>
+`).join('');
+}
+
 function escapeText(value){
 return String(value).replace(/[&<>"']/g,char=>({
 '&':'&amp;',
@@ -543,6 +635,7 @@ renderMonthlyReport(readStorage(HISTORY_KEY,{}));
 
 load();
 update();
+renderSkills();
 
 if("serviceWorker" in navigator){
 window.addEventListener("load",()=>{
