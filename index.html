@@ -11,37 +11,37 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:16px;background:#0b1220;color:#eef4ff;
- font-family:Arial,sans-serif
+margin:0;padding:16px;background:#0b1220;color:#eef4ff;
+font-family:Arial,sans-serif
 }
 main{max-width:650px;margin:auto}
 h1{color:#69d3a7;font-size:25px}
 h2{font-size:18px;margin-top:0}
 p{line-height:1.5}
 .card{
- background:#17243a;padding:17px;border-radius:15px;
- margin:14px 0
+background:#17243a;padding:17px;border-radius:15px;
+margin:14px 0
 }
 .stat{font-size:27px;font-weight:bold;color:#69d3a7}
 small{color:#a9bad0}
 label{display:block;padding:9px 0}
 input,select,textarea{
- width:100%;padding:11px;border-radius:8px;
- border:1px solid #456;background:#0b1220;color:white;
- margin-top:5px;font-size:15px
+width:100%;padding:11px;border-radius:8px;
+border:1px solid #456;background:#0b1220;color:white;
+margin-top:5px;font-size:15px
 }
 input[type=checkbox]{width:auto;transform:scale(1.2);margin-right:9px}
 button{
- padding:12px 16px;background:#69d3a7;color:#0b1220;
- border:0;border-radius:9px;font-weight:bold;
- margin:6px 5px 4px 0;font-size:14px
+padding:12px 16px;background:#69d3a7;color:#0b1220;
+border:0;border-radius:9px;font-weight:bold;
+margin:6px 5px 4px 0;font-size:14px
 }
 .secondary{background:#30435e;color:white}
 .progress-bg{
- height:12px;background:#30435e;border-radius:20px;overflow:hidden
+height:12px;background:#30435e;border-radius:20px;overflow:hidden
 }
 .progress-fill{
- height:100%;width:0;background:#69d3a7;transition:width .3s
+height:100%;width:0;background:#69d3a7;transition:width .3s
 }
 .bar-row{display:flex;align-items:center;gap:9px;margin:12px 0}
 .bar-label{width:42px;color:#a9bad0;font-size:12px}
@@ -49,10 +49,22 @@ button{
 .bar-fill{height:100%;background:#69d3a7;border-radius:20px}
 .bar-value{width:35px;text-align:right;font-size:12px}
 .history-item{
- border-bottom:1px solid #30435e;padding:10px 0;
- font-size:14px
+border-bottom:1px solid #30435e;padding:10px 0;
+font-size:14px
 }
 .recommendation{color:#69d3a7;font-weight:bold}
+.month-stat{
+background:#0b1220;padding:13px;border-radius:10px;
+margin:7px 0
+}
+.month-stat small{display:block;margin-bottom:6px}
+.month-stat strong{
+font-size:23px;color:#69d3a7
+}
+.month-grid{
+display:grid;grid-template-columns:1fr 1fr;gap:9px
+}
+.month-chart{margin-top:15px}
 </style>
 </head>
 
@@ -68,7 +80,7 @@ button{
 <div class="stat" id="score">0%</div>
 <p>Daily habit completion</p>
 <div class="progress-bg">
- <div class="progress-fill" id="progressFill"></div>
+<div class="progress-fill" id="progressFill"></div>
 </div>
 <p id="habitCount">0 / 4 habits completed</p>
 <p id="studyDisplay">Study: 0 minutes</p>
@@ -152,6 +164,47 @@ placeholder="What went well today? What can I improve?"></textarea>
 <div id="weeklyChart"></div>
 </div>
 
+<!-- VERSION 4 MONTHLY REPORT -->
+<div class="card">
+<h2>📊 Monthly Progress Report</h2>
+
+<label>Select month
+<select id="monthSelect"></select>
+</label>
+
+<div class="month-grid">
+<div class="month-stat">
+<small>Average habit completion</small>
+<strong id="monthlyAverage">0%</strong>
+</div>
+
+<div class="month-stat">
+<small>Total study days</small>
+<strong id="monthlyStudyDays">0</strong>
+</div>
+
+<div class="month-stat">
+<small>Total study hours</small>
+<strong id="monthlyStudyHours">0</strong>
+</div>
+
+<div class="month-stat">
+<small>Days recorded</small>
+<strong id="monthlyRecordedDays">0</strong>
+</div>
+</div>
+
+<div class="month-stat">
+<small>Best-performing habit</small>
+<strong id="bestHabit" style="font-size:18px">No data yet</strong>
+</div>
+
+<h2 style="margin-top:22px">Daily Progress Chart</h2>
+<div id="monthlyChart" class="month-chart">
+<small>Save daily progress to see your chart.</small>
+</div>
+</div>
+
 <div class="card">
 <h2>Recent Daily History</h2>
 <div id="historyList">No history yet. Save your first day!</div>
@@ -161,207 +214,323 @@ placeholder="What went well today? What can I improve?"></textarea>
 
 <script>
 const ids=[
- 'work','minutes','topic','fun','week',
- 'career','income','action','reflection'
+'work','minutes','topic','fun','week',
+'career','income','action','reflection'
 ];
 
 const STORAGE_KEY='growthTracker';
 const HISTORY_KEY='growthTrackerHistory';
 
 function localDateKey(date=new Date()){
- const y=date.getFullYear();
- const m=String(date.getMonth()+1).padStart(2,'0');
- const d=String(date.getDate()).padStart(2,'0');
- return `${y}-${m}-${d}`;
+const y=date.getFullYear();
+const m=String(date.getMonth()+1).padStart(2,'0');
+const d=String(date.getDate()).padStart(2,'0');
+return `${y}-${m}-${d}`;
 }
 
 function readStorage(key,fallback){
- try{
-  return JSON.parse(localStorage.getItem(key))||fallback;
- }catch(e){
-  return fallback;
- }
+try{
+return JSON.parse(localStorage.getItem(key))||fallback;
+}catch(e){
+return fallback;
+}
 }
 
 function getFormData(){
- const data={};
- ids.forEach(id=>{
-  data[id]=document.getElementById(id).value;
- });
- data.habits=[...document.querySelectorAll('.habit')]
-  .map(x=>x.checked);
- return data;
+const data={};
+ids.forEach(id=>{
+data[id]=document.getElementById(id).value;
+});
+data.habits=[...document.querySelectorAll('.habit')]
+.map(x=>x.checked);
+return data;
 }
 
 function applyData(data){
- if(!data)return;
- ids.forEach(id=>{
-  if(data[id]!==undefined){
-   document.getElementById(id).value=data[id];
-  }
- });
- document.querySelectorAll('.habit').forEach((x,i)=>{
-  x.checked=!!(data.habits&&data.habits[i]);
- });
- update();
+if(!data)return;
+ids.forEach(id=>{
+if(data[id]!==undefined){
+document.getElementById(id).value=data[id];
+}
+});
+document.querySelectorAll('.habit').forEach((x,i)=>{
+x.checked=!!(data.habits&&data.habits[i]);
+});
+update();
 }
 
 function update(){
- const habits=[...document.querySelectorAll('.habit')];
- const completed=habits.filter(x=>x.checked).length;
- const percentage=Math.round(completed/4*100);
+const habits=[...document.querySelectorAll('.habit')];
+const completed=habits.filter(x=>x.checked).length;
+const percentage=Math.round(completed/4*100);
 
- document.getElementById('score').textContent=percentage+'%';
- document.getElementById('habitCount').textContent=
-  completed+' / 4 habits completed';
- document.getElementById('progressFill').style.width=percentage+'%';
+document.getElementById('score').textContent=percentage+'%';
+document.getElementById('habitCount').textContent=
+completed+' / 4 habits completed';
+document.getElementById('progressFill').style.width=percentage+'%';
 
- const minutes=Number(document.getElementById('minutes').value)||0;
- document.getElementById('studyDisplay').textContent=
-  'Study: '+minutes+' minutes';
+const minutes=Number(document.getElementById('minutes').value)||0;
+document.getElementById('studyDisplay').textContent=
+'Study: '+minutes+' minutes';
 
- const work=document.getElementById('work').value;
- let advice='';
+const work=document.getElementById('work').value;
+let advice='';
 
- if(work==='Normal day'){
-  advice='🎯 Aim for 40–55 minutes of focused learning.';
- }else if(work==='Late overtime'){
-  advice='📘 Try 10–15 minutes of light revision if you have energy.';
- }else{
-  advice='😴 Prioritise rest and sleep. Resume learning tomorrow.';
- }
+if(work==='Normal day'){
+advice='🎯 Aim for 40–55 minutes of focused learning.';
+}else if(work==='Late overtime'){
+advice='📘 Try 10–15 minutes of light revision if you have energy.';
+}else{
+advice='😴 Prioritise rest and sleep. Resume learning tomorrow.';
+}
 
- document.getElementById('recommendation').textContent=advice;
+document.getElementById('recommendation').textContent=advice;
 }
 
 function save(){
- const data=getFormData();
- const today=localDateKey();
+const data=getFormData();
+const today=localDateKey();
 
- // Keep the original Version 1 storage key.
- localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
 
- // Store a separate record for each date.
- const history=readStorage(HISTORY_KEY,{});
- history[today]=data;
- localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+const history=readStorage(HISTORY_KEY,{});
+history[today]=data;
+localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
 
- document.getElementById('status').textContent=
-  '✅ Today’s progress saved successfully!';
+document.getElementById('status').textContent=
+'✅ Today’s progress saved successfully!';
 
- renderHistory();
+renderHistory();
 }
 
 function load(){
- const history=readStorage(HISTORY_KEY,{});
- const today=localDateKey();
+const history=readStorage(HISTORY_KEY,{});
+const today=localDateKey();
 
- if(history[today]){
-  applyData(history[today]);
- }else{
-  // Preserve and migrate existing Version 1 progress.
-  const oldData=readStorage(STORAGE_KEY,null);
+if(history[today]){
+applyData(history[today]);
+}else{
+const oldData=readStorage(STORAGE_KEY,null);
 
-  if(oldData){
-   applyData(oldData);
-   history[today]=oldData;
-   localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
-  }
- }
+if(oldData){
+applyData(oldData);
+history[today]=oldData;
+localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+}
+}
 
- renderHistory();
+renderHistory();
 }
 
 function renderHistory(){
- const history=readStorage(HISTORY_KEY,{});
- const dates=Object.keys(history).sort().reverse();
- const recent=dates.slice(0,7);
+const history=readStorage(HISTORY_KEY,{});
+const dates=Object.keys(history).sort().reverse();
+const recent=dates.slice(0,7);
 
- const list=document.getElementById('historyList');
+const list=document.getElementById('historyList');
 
- if(dates.length===0){
-  list.textContent='No history yet. Save your first day!';
- }else{
-  list.innerHTML=recent.map(date=>{
-   const d=history[date];
-   const count=(d.habits||[]).filter(Boolean).length;
-   const mins=Number(d.minutes)||0;
+if(dates.length===0){
+list.textContent='No history yet. Save your first day!';
+}else{
+list.innerHTML=recent.map(date=>{
+const d=history[date];
+const count=(d.habits||[]).filter(Boolean).length;
+const mins=Number(d.minutes)||0;
 
-   return `<div class="history-item">
-    <strong>${date}</strong><br>
-    Habits: ${count}/4 &nbsp; | &nbsp;
-    Study: ${mins} min<br>
-    <small>${escapeText(d.topic||'No learning topic recorded')}</small>
-   </div>`;
-  }).join('');
- }
+return `<div class="history-item">
+<strong>${escapeText(date)}</strong><br>
+Habits: ${count}/4 &nbsp; | &nbsp;
+Study: ${mins} min<br>
+<small>${escapeText(d.topic||'No learning topic recorded')}</small>
+</div>`;
+}).join('');
+}
 
- renderChart(history);
+renderChart(history);
+renderMonthlyReport(history);
 }
 
 function renderChart(history){
- const dates=[];
- for(let i=6;i>=0;i--){
-  const date=new Date();
-  date.setDate(date.getDate()-i);
-  dates.push(localDateKey(date));
- }
+const dates=[];
+for(let i=6;i>=0;i--){
+const date=new Date();
+date.setDate(date.getDate()-i);
+dates.push(localDateKey(date));
+}
 
- let total=0;
- let chart='';
+let total=0;
+let chart='';
 
- dates.forEach(date=>{
-  const d=history[date];
-  const count=d?(d.habits||[]).filter(Boolean).length:0;
-  const pct=count*25;
-  total+=pct;
+dates.forEach(date=>{
+const d=history[date];
+const count=d?(d.habits||[]).filter(Boolean).length:0;
+const pct=count*25;
+total+=pct;
 
-  const day=date.slice(5);
-  chart+=`
-   <div class="bar-row">
-    <div class="bar-label">${day}</div>
-    <div class="bar-bg">
-     <div class="bar-fill" style="width:${pct}%"></div>
-    </div>
-    <div class="bar-value">${pct}%</div>
-   </div>`;
- });
+const day=date.slice(5);
+chart+=`
+<div class="bar-row">
+<div class="bar-label">${day}</div>
+<div class="bar-bg">
+<div class="bar-fill" style="width:${pct}%"></div>
+</div>
+<div class="bar-value">${pct}%</div>
+</div>`;
+});
 
- document.getElementById('weeklyChart').innerHTML=chart;
- document.getElementById('weeklySummary').textContent=
-  'Average habit completion: '+Math.round(total/7)+'% over the last 7 days.';
+document.getElementById('weeklyChart').innerHTML=chart;
+document.getElementById('weeklySummary').textContent=
+'Average habit completion: '+Math.round(total/7)+'% over the last 7 days.';
+}
+
+// VERSION 4: MONTHLY REPORT
+
+function renderMonthlyReport(history){
+const select=document.getElementById('monthSelect');
+const currentMonth=localDateKey().slice(0,7);
+
+const previous=select.value;
+
+const months=[...new Set([
+currentMonth,
+...Object.keys(history).map(date=>date.slice(0,7))
+])].sort().reverse();
+
+select.innerHTML=months.map(month=>{
+const parts=month.split('-');
+const label=new Date(
+Number(parts[0]),Number(parts[1])-1,1
+).toLocaleDateString('en-IN',{
+month:'long',year:'numeric'
+});
+
+return `<option value="${month}">${label}</option>`;
+}).join('');
+
+select.value=months.includes(previous)?previous:currentMonth;
+
+const selectedMonth=select.value;
+
+const dates=Object.keys(history)
+.filter(date=>date.startsWith(selectedMonth))
+.sort();
+
+let totalHabits=0;
+let totalStudyMinutes=0;
+let studyDays=0;
+let bestCounts=[0,0,0,0];
+
+const habitNames=[
+'Wake up on time',
+'Morning study',
+'Exercise or walk',
+'Enough sleep'
+];
+
+let chart='';
+
+dates.forEach(date=>{
+const data=history[date];
+const habits=data.habits||[];
+
+const completed=habits.filter(Boolean).length;
+totalHabits+=completed;
+
+habits.forEach((done,index)=>{
+if(done&&index<4){
+bestCounts[index]++;
+}
+});
+
+const minutes=Number(data.minutes)||0;
+totalStudyMinutes+=minutes;
+
+if(minutes>0){
+studyDays++;
+}
+
+const percentage=Math.round(completed/4*100);
+
+chart+=`
+<div class="bar-row">
+<div class="bar-label">${date.slice(8)}</div>
+<div class="bar-bg">
+<div class="bar-fill" style="width:${percentage}%"></div>
+</div>
+<div class="bar-value">${percentage}%</div>
+</div>`;
+});
+
+const recordedDays=dates.length;
+
+const average=recordedDays?
+Math.round(totalHabits/(recordedDays*4)*100):0;
+
+const totalHours=(totalStudyMinutes/60).toFixed(1);
+
+const bestCount=Math.max(...bestCounts);
+const bestIndex=bestCounts.indexOf(bestCount);
+
+document.getElementById('monthlyAverage').textContent=
+average+'%';
+
+document.getElementById('monthlyStudyDays').textContent=
+studyDays;
+
+document.getElementById('monthlyStudyHours').textContent=
+totalHours+' h';
+
+document.getElementById('monthlyRecordedDays').textContent=
+recordedDays;
+
+document.getElementById('bestHabit').textContent=
+recordedDays===0||bestCount===0?
+'No completed habits yet':
+habitNames[bestIndex]+' ('+
+Math.round(bestCount/recordedDays*100)+'%)';
+
+document.getElementById('monthlyChart').innerHTML=
+recordedDays?
+chart:
+'<small>No saved daily records for this month yet.</small>';
 }
 
 function escapeText(value){
- return String(value).replace(/[&<>"']/g,char=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[char]));
+return String(value).replace(/[&<>"']/g,char=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[char]));
 }
 
 document.getElementById('todayDate').textContent=
- new Date().toLocaleDateString('en-IN',{
-  weekday:'long',day:'numeric',month:'long',year:'numeric'
- });
+new Date().toLocaleDateString('en-IN',{
+weekday:'long',day:'numeric',month:'long',year:'numeric'
+});
 
 document.querySelectorAll('input,select,textarea').forEach(el=>{
- el.addEventListener('input',update);
- el.addEventListener('change',update);
+el.addEventListener('input',update);
+el.addEventListener('change',update);
 });
+
+document.getElementById('monthSelect').addEventListener(
+'change',()=>{
+renderMonthlyReport(readStorage(HISTORY_KEY,{}));
+}
+);
 
 load();
 update();
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("App is ready for offline use"))
-      .catch(error => console.error("Service Worker error:", error));
-  });
-} 
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./service-worker.js")
+.then(()=>console.log("App is ready for offline use"))
+.catch(error=>console.error("Service Worker error:",error));
+});
+}
 </script>
 
 </body>
