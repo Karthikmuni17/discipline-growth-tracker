@@ -527,6 +527,7 @@ function saveSkills(skills){
 localStorage.setItem(SKILLS_KEY,JSON.stringify(skills));
 }
 
+
 function addSkill(){
 const name=document.getElementById('newSkillName').value.trim();
 let progress=Number(document.getElementById('newSkillProgress').value);
@@ -536,9 +537,19 @@ alert('Please enter a skill name.');
 return;
 }
 
+const skills=getSkills();
+
+const duplicate=skills.some(skill=>
+skill.name.trim().toLowerCase()===name.toLowerCase()
+);
+
+if(duplicate){
+alert('This skill already exists. Please edit its existing entry.');
+return;
+}
+
 progress=Math.max(0,Math.min(100,progress||0));
 
-const skills=getSkills();
 skills.push({name:name,progress:progress});
 
 saveSkills(skills);
