@@ -1,0 +1,19 @@
+{
+  "name": "Discipline & Growth Tracker",
+  "short_name": "Growth Tracker",
+  "description": "Track daily habits, learning and career growth.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
