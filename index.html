@@ -163,6 +163,26 @@ placeholder="What went well today? What can I improve?"></textarea>
 <p id="weeklySummary">Your last 7 days of progress</p>
 <div id="weeklyChart"></div>
 </div>
+  
+<!-- VERSION 5 CUSTOM SKILL MANAGER -->
+<div class="card">
+<h2>🎯 My Career Skills</h2>
+
+<label>Skill name
+<input id="newSkillName" placeholder="Example: Python">
+</label>
+
+<label>Progress (%)
+<input id="newSkillProgress" type="number"
+min="0" max="100" value="0">
+</label>
+
+<button onclick="addSkill()">Add Skill</button>
+
+<div id="skillList">
+<small>No skills added yet.</small>
+</div>
+</div>
 
 <!-- VERSION 4 MONTHLY REPORT -->
 <div class="card">
