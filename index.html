@@ -596,6 +596,18 @@ renderSkills();
 function renderSkills(){
 const skills=getSkills();
 const list=document.getElementById('skillList');
+const overall = skills.length
+? Math.round(
+skills.reduce((total,skill)=>total+Number(skill.progress||0),0)
+/ skills.length
+)
+: 0;
+
+document.getElementById('overallSkillProgress').textContent =
+overall + '%';
+
+document.getElementById('overallSkillBar').style.width =
+overall + '%';
 
 if(skills.length===0){
 list.innerHTML='<small>No skills added yet.</small>';
