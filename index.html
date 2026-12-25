@@ -558,6 +558,18 @@ chart:
 // VERSION 5: CUSTOM SKILL MANAGER
 
 const SKILLS_KEY = 'growthTrackerSkills';
+const PROJECTS_KEY = 'growthTrackerProjects';
+
+function getProjects(){
+return readStorage(PROJECTS_KEY,[]);
+}
+
+function saveProjects(projects){
+localStorage.setItem(
+PROJECTS_KEY,
+JSON.stringify(projects)
+);
+}
 
 function getSkills(){
 return readStorage(SKILLS_KEY,[]);
