@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>My Growth Tracker</title>
+<style>
+body{margin:0;padding:18px;background:#0b1220;color:#eef4ff;font-family:Arial,sans-serif}
+main{max-width:650px;margin:auto}
+.card{background:#17243a;padding:17px;border-radius:15px;margin:14px 0}
+h1{color:#69d3a7}h2{font-size:19px}
+label{display:block;padding:10px 0}
+input,select,textarea{padding:10px;border-radius:8px;border:1px solid #456;background:#0b1220;color:white;max-width:95%}
+button{padding:12px;background:#69d3a7;border:0;border-radius:9px;font-weight:bold;margin-top:10px}
+.stat{font-size:25px;font-weight:bold;color:#69d3a7}
+small{color:#a9bad0}
+</style>
+</head>
+<body>
+<main>
+<h1>2027 Discipline & Growth Tracker</h1>
+<p>Small actions. Consistent progress. Better future.</p>
+<div class="card">
+<h2>Today's Progress</h2>
+<div class="stat" id="score">0 / 4 habits</div>
+<p id="studyDisplay">Study: 0 minutes</p>
+</div>
+<div class="card">
+<h2>Daily Habits</h2>
+<label><input type="checkbox" class="habit"> Wake up on time</label>
+<label><input type="checkbox" class="habit"> Complete morning study</label>
+<label><input type="checkbox" class="habit"> Exercise or walk</label>
+<label><input type="checkbox" class="habit"> Get enough sleep</label>
+</div>
+<div class="card">
+<h2>Work & Overtime</h2>
+<label>Workday
+<select id="work">
+<option>Normal day</option>
+<option>Late overtime</option>
+<option>Very late overtime</option>
+</select></label>
+<label>Study minutes
+<input type="number" id="minutes" value="0" min="0"></label>
+<label>What did you learn?
+<input id="topic" placeholder="Python variables..."></label>
+<label>Entertainment hours
+<input type="number" id="fun" value="0" min="0" max="24" step=".25"></label>
+</div>
+<div class="card">
+<h2>30-Day Learning Path</h2>
+<p>Week 1: Python</p>
+<p>Week 2: SQL</p>
+<p>Week 3: Excel & Power BI</p>
+<p>Week 4: Manufacturing Quality Dashboard</p>
+<label>Current week
+<select id="week">
+<option>Week 1 - Python</option>
+<option>Week 2 - SQL</option>
+<option>Week 3 - Excel & Power BI</option>
+<option>Week 4 - Project</option>
+</select></label>
+</div>
+<div class="card">
+<h2>Career Goals</h2>
+<label>My career goal
+<input id="career" placeholder="Become a Data Analyst"></label>
+<label>Target monthly income (₹)
+<input id="income" type="number" placeholder="Enter target"></label>
+<label>Next action
+<input id="action" placeholder="Complete Python practice"></label>
+</div>
+<div class="card">
+<h2>Daily Reflection</h2>
+<textarea id="reflection" rows="3" placeholder="What went well today?"></textarea><br>
+<button onclick="save()">Save Today's Progress</button>
+<button onclick="load()">Load Saved Progress</button>
+<p id="status"><small>Your progress is saved on this device.</small></p>
+</div>
+</main>
+<script>
+const ids=['work','minutes','topic','fun','week','career','income','action','reflection'];
+function update(){
+let n=[...document.querySelectorAll('.habit')].filter(x=>x.checked).length;
+document.getElementById('score').textContent=n+' / 4 habits';
+document.getElementById('studyDisplay').textContent='Study: '+document.getElementById('minutes').value+' minutes';
+}
+document.querySelectorAll('input,select').forEach(x=>x.addEventListener('input',update));
+function save(){
+let d={};
+ids.forEach(id=>d[id]=document.getElementById(id).value);
+d.habits=[...document.querySelectorAll('.habit')].map(x=>x.checked);
+localStorage.setItem('growthTracker',JSON.stringify(d));
+document.getElementById('status').textContent='Progress saved successfully!';
+update();
+}
+function load(){
+let d=JSON.parse(localStorage.getItem('growthTracker')||'null');
+if(!d){document.getElementById('status').textContent='No saved progress yet.';return;}
+ids.forEach(id=>document.getElementById(id).value=d[id]??'');
+document.querySelectorAll('.habit').forEach((x,i)=>x.checked=!!d.habits[i]);
+document.getElementById('status').textContent='Progress loaded!';
+update();
+}
+load();update();
+</script>
+</body>
+</html>
