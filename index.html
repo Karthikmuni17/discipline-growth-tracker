@@ -190,6 +190,11 @@ class="progress-fill"
 style="width:0%"></div>
 </div>
 </div>
+
+<div id="skillList">
+<small>No skills added yet.</small>
+</div>
+
 </div>
 
 <!-- VERSION 4 MONTHLY REPORT -->
@@ -548,7 +553,7 @@ return;
 const skills=getSkills();
 
 const duplicate=skills.some(skill=>
-skill.name.trim().toLowerCase()===name.toLowerCase()
+String(skill.name||'').trim().toLowerCase()===name.toLowerCase()
 );
 
 if(duplicate){
