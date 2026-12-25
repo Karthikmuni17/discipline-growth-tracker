@@ -197,6 +197,33 @@ style="width:0%"></div>
 
 </div>
 
+<!-- VERSION 5.2 CAREER PROJECT MANAGER -->
+<div class="card">
+<h2>🚀 My Career Projects</h2>
+
+<label>Project name
+<input id="newProjectName"
+placeholder="Example: Quality Analysis Dashboard">
+</label>
+
+<label>Related skill
+<select id="projectSkill">
+<option value="">Select a skill</option>
+</select>
+</label>
+
+<label>Project progress (%)
+<input id="newProjectProgress"
+type="number" min="0" max="100" value="0">
+</label>
+
+<button onclick="addProject()">Add Project</button>
+
+<div id="projectList">
+<small>No projects added yet.</small>
+</div>
+</div>
+
 <!-- VERSION 4 MONTHLY REPORT -->
 <div class="card">
 <h2>📊 Monthly Progress Report</h2>
