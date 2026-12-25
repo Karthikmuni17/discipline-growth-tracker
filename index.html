@@ -571,6 +571,20 @@ JSON.stringify(projects)
 );
 }
 
+function renderProjectSkillOptions(){
+const select=document.getElementById('projectSkill');
+const skills=getSkills();
+
+select.innerHTML='<option value="">Select a skill</option>';
+
+skills.forEach(skill=>{
+const option=document.createElement('option');
+option.value=skill.name;
+option.textContent=skill.name;
+select.appendChild(option);
+});
+}
+
 function getSkills(){
 return readStorage(SKILLS_KEY,[]);
 }
@@ -639,6 +653,7 @@ renderSkills();
 
 function renderSkills(){
 const skills=getSkills();
+renderProjectSkillOptions();
 const list=document.getElementById('skillList');
 const overall = skills.length
 ? Math.round(
